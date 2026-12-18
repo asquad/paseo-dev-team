@@ -81,11 +81,34 @@ their results.
   lists the acceptance criteria and any recorded assumptions, and references
   the issue unless repository rules say otherwise: `Closes #N` only when the
   acceptance criteria cover the whole issue, otherwise `Refs #N` with a list
-  of what remains. Mark it as generated text.
+  of what remains. Mark it as generated text. Include the change breakdown below.
 - Post the status comment on the new PR (it starts at `R1 — review`) and, with
   `issue.linkComment`, one short comment on the issue linking the PR.
 - Record the PR URL and number in the round log immediately; on resume, find
   the PR by branch before creating anything.
+
+### Change breakdown
+
+Include this table after the summary in the PR body. Translate labels to the
+body language and replace the example values with actual counts.
+
+| Category | Files | Added lines | Deleted lines | Share of changed lines |
+|---|---:|---:|---:|---:|
+| Production code | 3 | 90 | 30 | 60% |
+| Tests | 2 | 50 | 10 | 30% |
+| Other files | 4 | 15 | 5 | 10% |
+| **Total** | **9** | **155** | **45** | **100%** |
+
+Use `git diff --numstat --find-renames BASE_SHA...HEAD_SHA` for the full PR.
+Count each file once, using the destination for renames and the old path for
+deletions. Follow repository conventions to identify test source and helpers,
+then production source. Group metadata, JSON, configuration, docs, assets,
+generated and vendored files under Other, even inside test directories.
+
+Divide each row's additions plus deletions by the total additions plus
+deletions. Keep zero rows. Count binary files only in Files and show `—` for
+all shares when the diff has no changed text lines. Verify totals against
+`git diff --shortstat --find-renames BASE_SHA...HEAD_SHA`.
 
 ## 6. Review loop
 
@@ -93,6 +116,9 @@ Continue with the PR-mode cycle in `SKILL.md`. `R1` reviews this first
 candidate. In addition to the usual scope, reviewers check the change against
 the recorded acceptance criteria and non-goals; a missing criterion is a
 finding.
+
+After pushing fixes to a PR this run created, refresh its generated table
+from the updated PR diff, preserving all other body content.
 
 When the code gates pass and `issue.markReadyWhenDone` is set, mark the draft
 ready for review.
